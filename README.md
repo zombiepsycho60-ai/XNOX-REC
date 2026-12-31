@@ -1,71 +1,24 @@
-# XNOX-REC
-Root-powered Android screen recorder with a premium gaming UI, floating controls, high-FPS capture goals and customizable audio recording.
-XNOX REC
+# XNOX REC 0.2 (source only: never compiled or run)
 
-Root-Powered Android Screen Recorder for Gaming
+## Build
+- Phone: put this folder's contents, including `.github`, at a GitHub repo root. Actions > apk > Run workflow; download the artifact.
+- PC: JDK 17, Android SDK 35, Gradle 8.9: `gradle assembleDebug`.
 
-XNOX REC is an experimental Android screen recorder designed for rooted devices. It aims to provide high-performance system-level screen capture with a premium gaming-inspired UI, floating recording controls and hardware-accelerated encoding.
+## Root
+KernelSU/APatch: enable superuser for XNOX REC in the manager app (KernelSU shows no prompt). Magisk: accept the prompt.
+Capture runs as uid 2000 using a hidden mirroring API. Android 14+ only; 10-13 is unsupported.
 
-Built by XNOX for gamers, developers and Android enthusiasts.
+## Written, needs device testing
+Root capture, hardware H.264/H.265, pause/resume, finalisation (.part.mp4 renamed on success), black-and-gold panel
+(drag; tap the timer to collapse; size, opacity, position saved), stars, system splash with your icon, library
+(play/share/delete), diagnostics with last-recording fps/bitrate, About.
 
-Features
+## Not implemented
+Internal audio, microphone and their toggles (recordings are silent). Rename, thumbnails, live preview,
+button order/visibility, colour/glow/spacing options, live performance screen, density/speed controls.
 
-- Root-powered screen capture architecture
-- KernelSU, Magisk and APatch compatibility goals
-- Floating Black & Gold recording panel
-- Single Pause / Resume toggle button
-- Hardware H.264 / H.265 video encoding
-- 30–120 FPS recording targets (device dependent)
-- Crimson Red, Silver & Black application theme
-- Anime-inspired XNOX branding
-- Customizable floating controls
-- Recording library and diagnostics
-- Performance monitoring roadmap
-
-Development Status
-
-Experimental — Under Active Development
-
-This project is not yet a stable release.
-
-- Root capture engine requires real-device testing
-- Android version compatibility is still being evaluated
-- High-FPS recording is not guaranteed
-- Internal audio and microphone recording are incomplete
-- Some UI and customization features are still under development
-- No verified performance benchmark is available yet
-
-Requirements
-
-- Android device
-- Root access through a supported root manager
-- Compatible Android system capture interfaces
-- Compatible hardware video encoder
-
-Compatibility
-
-The project aims to support rooted Android devices across different manufacturers and root solutions.
-
-Actual compatibility depends on Android version, system APIs, hardware encoder capabilities and root implementation.
-
-Device spoofing does not guarantee additional recording performance or hardware support.
-
-Developer
-
-XNOX
-
-Disclaimer
-
-XNOX REC is experimental software provided for development and testing purposes.
-
-Use at your own risk. Recording capabilities and performance may vary by device.
-
-Respect privacy, consent and applicable laws when recording audio or video.
-
-Contributions
-
-Bug reports, compatibility testing, feature suggestions and code contributions are welcome.
-
-License
-
-MIT License
+## Test order
+1. Diagnostics: helper identity must show uid=2000 and the probe line must say accepted.
+2. Record 30 s of motion at 60, then 120. Check: `ffprobe -count_frames -select_streams v -show_entries stream=nb_read_frames,duration,width,height FILE`
+3. Pause 10 s, resume: no gap or corruption. Repeat on a still screen.
+4. Press ✕ while recording; revoke root; force-stop the app (the file may be left unplayable).
